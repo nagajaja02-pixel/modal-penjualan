@@ -26,14 +26,11 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 </div>
 
 <div class="list"><h3>Kalkulator</h3>
-<input id="calcDisplay" readonly placeholder="0" style="font-size:24px;text-align:right;margin-bottom:10px">
-<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px">
-<button onclick="calcClear()" style="background:#3b2030">C</button><button onclick="calcInput('%')">%</button><button onclick="calcInput('/')">÷</button><button onclick="calcInput('*')">×</button>
-<button onclick="calcInput('7')">7</button><button onclick="calcInput('8')">8</button><button onclick="calcInput('9')">9</button><button onclick="calcInput('-')">−</button>
-<button onclick="calcInput('4')">4</button><button onclick="calcInput('5')">5</button><button onclick="calcInput('6')">6</button><button onclick="calcInput('+')">+</button>
-<button onclick="calcInput('1')">1</button><button onclick="calcInput('2')">2</button><button onclick="calcInput('3')">3</button><button onclick="calcHitung()" style="grid-row:span 2;background:#16a34a">=</button>
-<button onclick="calcInput('0')" style="grid-column:span 2">0</button><button onclick="calcInput('.')">.</button>
-</div><button onclick="calcHapus()" style="margin-top:8px;background:#39406e">⌫ Hapus</button></div>
+<input id="calcDisplay" inputmode="decimal" placeholder="Ketik angka di sini, contoh: 27250*4" style="font-size:24px;text-align:right;margin-bottom:10px" onkeydown="if(event.key==='Enter')calcHitung()">
+<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+<button onclick="calcInput('+')">+</button><button onclick="calcInput('-')">−</button><button onclick="calcInput('*')">×</button><button onclick="calcInput('/')">÷</button><button onclick="calcInput('%')">%</button><button onclick="calcHitung()" style="background:#16a34a">=</button>
+</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+<button onclick="calcClear()" style="background:#3b2030">C</button><button onclick="calcHapus()" style="background:#39406e">⌫ Hapus</button></div></div>
 <form id="ff"><h3>Tambah Modal / Penjualan</h3><div class="row">
 <select id="jenis"><option>Modal</option><option>Penjualan</option></select>
 <input id="nama" placeholder="Keterangan" required>
@@ -88,11 +85,9 @@ e.target.reset();save();alert(ok+' akun tersimpan'+(double?', '+double+' double 
 function exportAkun(){if(!akun.length){alert('Stok akun masih kosong');return}
 const isi=akun.map(a=>a.username+':'+a.password+' | '+a.status).join('\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([isi],{type:'text/plain'}));a.download='stok-akun.txt';a.click()}
-let calcExpr='';
-function calcTampil(){document.getElementById('calcDisplay').value=calcExpr||'0'}
-function calcInput(v){calcExpr+=v;calcTampil()}
-function calcClear(){calcExpr='';calcTampil()}
-function calcHapus(){calcExpr=calcExpr.slice(0,-1);calcTampil()}
-function calcHitung(){try{if(!/^[0-9+\-*/.%() ]+$/.test(calcExpr))throw 0;const hasil=Function('return ('+calcExpr+')')();calcExpr=String(Math.round(hasil*1000000)/1000000)}catch(e){calcExpr='Error'}calcTampil();if(calcExpr==='Error')calcExpr=''}
-save();calcTampil();
+function calcInput(v){const el=document.getElementById('calcDisplay');el.value+=v;el.focus()}
+function calcClear(){document.getElementById('calcDisplay').value=''}
+function calcHapus(){const el=document.getElementById('calcDisplay');el.value=el.value.slice(0,-1);el.focus()}
+function calcHitung(){const el=document.getElementById('calcDisplay');const expr=el.value.replace(/x/gi,'*').replace(/÷/g,'/').replace(/,/g,'.');try{if(!/^[0-9+\-*/.%() ]+$/.test(expr))throw 0;const hasil=Function('return ('+expr+')')();el.value=String(Math.round(hasil*1000000)/1000000)}catch(e){el.value='Error'}}
+save();
 </script><!-- v3 --></body></html>
