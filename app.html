@@ -25,12 +25,15 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <div class="card"><small>Akun Kejual</small><b id="sold" class="red">0</b></div>
 </div>
 
-<div class="list"><h3>Kalkulator</h3>
-<input id="calcDisplay" inputmode="decimal" placeholder="Ketik angka di sini, contoh: 27250*4" style="font-size:24px;text-align:right;margin-bottom:10px" onkeydown="if(event.key==='Enter')calcHitung()">
-<div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
-<button onclick="calcInput('+')">+</button><button onclick="calcInput('-')">−</button><button onclick="calcInput('*')">×</button><button onclick="calcInput('/')">÷</button><button onclick="calcInput('%')">%</button><button onclick="calcHitung()" style="background:#16a34a">=</button>
-</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
-<button onclick="calcClear()" style="background:#3b2030">C</button><button onclick="calcHapus()" style="background:#39406e">⌫ Hapus</button></div></div>
+<div class="list" style="max-width:320px"><h3>Kalkulator</h3>
+<input id="calcDisplay" readonly placeholder="0" style="font-size:20px;text-align:right;margin-bottom:8px;padding:8px">
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">
+<button onclick="calcClear()" style="background:#3b2030;padding:8px">C</button><button onclick="calcInput('%')" style="padding:8px">%</button><button onclick="calcInput('/')" style="padding:8px">÷</button><button onclick="calcInput('*')" style="padding:8px">×</button>
+<button onclick="calcInput('7')" style="padding:8px">7</button><button onclick="calcInput('8')" style="padding:8px">8</button><button onclick="calcInput('9')" style="padding:8px">9</button><button onclick="calcInput('-')" style="padding:8px">−</button>
+<button onclick="calcInput('4')" style="padding:8px">4</button><button onclick="calcInput('5')" style="padding:8px">5</button><button onclick="calcInput('6')" style="padding:8px">6</button><button onclick="calcInput('+')" style="padding:8px">+</button>
+<button onclick="calcInput('1')" style="padding:8px">1</button><button onclick="calcInput('2')" style="padding:8px">2</button><button onclick="calcInput('3')" style="padding:8px">3</button><button onclick="calcHitung()" style="grid-row:span 2;background:#16a34a;padding:8px">=</button>
+<button onclick="calcInput('0')" style="grid-column:span 2;padding:8px">0</button><button onclick="calcInput('.')" style="padding:8px">.</button>
+</div><button onclick="calcHapus()" style="margin-top:6px;background:#39406e;padding:8px">⌫ Hapus</button></div>
 <form id="ff"><h3>Tambah Modal / Penjualan</h3><div class="row">
 <select id="jenis"><option>Modal</option><option>Penjualan</option></select>
 <input id="nama" placeholder="Keterangan" required>
