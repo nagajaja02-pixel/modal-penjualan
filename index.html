@@ -77,4 +77,4 @@ document.getElementById('fa').onsubmit=e=>{e.preventDefault();const lines=bulk.v
 lines.forEach(line=>{const m=line.match(/^([^:\s,]+)[:\s,]+(.+)$/);if(m){akun.push({username:m[1].trim(),password:m[2].trim(),status:status.value});ok++}else gagal++});
 e.target.reset();save();alert(ok+' akun tersimpan'+(gagal?', '+gagal+' baris gagal dibaca':''))};
 save();
-</script></body></html>
+</script><!-- v3 --></body></html>
