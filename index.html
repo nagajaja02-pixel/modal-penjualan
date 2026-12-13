@@ -9,7 +9,7 @@
 .green{color:#4ade80}.red{color:#f87171}
 form,.list{background:#1a1f38;border:1px solid #2a3157;border-radius:16px;padding:16px;margin-top:16px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-input,select,button{width:100%;padding:11px;border-radius:10px;border:1px solid #39406e;background:#11162c;color:#fff}
+input,select,textarea,button{width:100%;padding:11px;border-radius:10px;border:1px solid #39406e;background:#11162c;color:#fff}
 button{background:#6d5cff;border:0;font-weight:700;cursor:pointer}
 table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;border-bottom:1px solid #2a3157;text-align:left;word-break:break-all}
 .small{width:auto;padding:5px 9px}.del{background:#3b2030;color:#fda4af}
@@ -35,11 +35,12 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <div class="list"><h3>Riwayat Modal & Penjualan</h3>
 <table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Jumlah</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 
-<form id="fa"><h3>Tambah Akun</h3><div class="row">
-<input id="username" placeholder="Username" required>
-<input id="password" placeholder="Password" required>
+<form id="fa"><h3>Tambah Stok Akun (Bulk)</h3>
+<textarea id="bulk" rows="8" placeholder="Tempel banyak akun sekaligus, satu akun per baris. Format: username:password" required></textarea>
+<div class="row" style="margin-top:10px">
 <select id="status"><option>Ready</option><option>Sold</option></select>
-<button>Simpan Akun</button></div></form>
+<button>Simpan Semua Akun</button></div>
+<p style="color:#9aa3c7">Contoh per baris: raka123:password123 — pemisah boleh titik dua, koma, atau spasi.</p></form>
 
 <div class="list"><h3>Stok Akun</h3>
 <table><thead><tr><th>Username</th><th>Password</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="ta"></tbody></table></div>
@@ -63,15 +64,17 @@ function render(){
  document.getElementById('ready').textContent=akun.filter(a=>a.status==='Ready').length;
  document.getElementById('sold').textContent=akun.filter(a=>a.status==='Sold').length;
  document.getElementById('tb').innerHTML=fin.map((x,i)=>`<tr><td>${x.tanggal}</td><td>${x.jenis}</td><td>${esc(x.nama)}</td><td>${rp(x.jumlah)}</td><td><button class="small del" onclick="hapusFin(${i})">Hapus</button></td></tr>`).join('');
- document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><span class="badge ${a.status==='Ready'?'ready':'sold'}">${a.status}</span></td><td><button class="small" onclick="toggle(${i})">${a.status==='Ready'?'Tandai Sold':'Tandai Ready'}</button> <button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4">Belum ada akun</td></tr>';
+ document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><select onchange="setStatus(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.status==='Ready'?'selected':''}>Ready</option><option ${a.status==='Sold'?'selected':''}>Sold</option></select></td><td> <button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4">Belum ada akun</td></tr>';
 }
 function hapusFin(i){if(confirm('Hapus catatan ini?')){fin.splice(i,1);save()}}
 function hapusAkun(i){if(confirm('Hapus akun ini?')){akun.splice(i,1);save()}}
-function toggle(i){akun[i].status=akun[i].status==='Ready'?'Sold':'Ready';save()}
+function setStatus(i,v){akun[i].status=v;save()}
 function lihat(i){const el=document.getElementById('pw'+i);el.textContent=el.textContent==='••••••••'?akun[i].password:'••••••••'}
 function salin(i){navigator.clipboard.writeText(akun[i].password);alert('Password tersalin')}
 document.getElementById('tanggal').valueAsDate=new Date();
 document.getElementById('ff').onsubmit=e=>{e.preventDefault();fin.push({jenis:jenis.value,nama:nama.value,jumlah:+jumlah.value,tanggal:tanggal.value});e.target.reset();document.getElementById('tanggal').valueAsDate=new Date();save()};
-document.getElementById('fa').onsubmit=e=>{e.preventDefault();akun.push({username:username.value,password:password.value,status:status.value});e.target.reset();save()};
+document.getElementById('fa').onsubmit=e=>{e.preventDefault();const lines=bulk.value.split(/\n+/).map(x=>x.trim()).filter(Boolean);let ok=0,gagal=0;
+lines.forEach(line=>{const m=line.match(/^([^:\s,]+)[:\s,]+(.+)$/);if(m){akun.push({username:m[1].trim(),password:m[2].trim(),status:status.value});ok++}else gagal++});
+e.target.reset();save();alert(ok+' akun tersimpan'+(gagal?', '+gagal+' baris gagal dibaca':''))};
 save();
 </script></body></html>
