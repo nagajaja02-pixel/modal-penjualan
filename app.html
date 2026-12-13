@@ -42,7 +42,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <button>Simpan Semua Akun</button></div>
 <p style="color:#9aa3c7">Contoh per baris: raka123:password123 — pemisah boleh titik dua, koma, atau spasi.</p></form>
 
-<div class="list"><h3>Stok Akun</h3>
+<div class="list"><h3>Stok Akun</h3><button onclick="exportAkun()" style="width:auto">Export Semua Stok Akun (.txt)</button>
 <table><thead><tr><th>Username</th><th>Password</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="ta"></tbody></table></div>
 </div><script>
 const FK='modal-penjualan-v2',AK='stok-akun-v1';
@@ -76,5 +76,8 @@ document.getElementById('ff').onsubmit=e=>{e.preventDefault();fin.push({jenis:do
 document.getElementById('fa').onsubmit=e=>{e.preventDefault();const lines=document.getElementById('bulk').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);let ok=0,gagal=0;
 lines.forEach(line=>{const m=line.match(/^([^:\s,]+)[:\s,]+(.+)$/);if(m){akun.push({username:m[1].trim(),password:m[2].trim(),status:document.getElementById('status').value});ok++}else gagal++});
 e.target.reset();save();alert(ok+' akun tersimpan'+(gagal?', '+gagal+' baris gagal dibaca':''))};
+function exportAkun(){if(!akun.length){alert('Stok akun masih kosong');return}
+const isi=akun.map(a=>a.username+':'+a.password+' | '+a.status).join('\n');
+const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([isi],{type:'text/plain'}));a.download='stok-akun.txt';a.click()}
 save();
 </script><!-- v3 --></body></html>
