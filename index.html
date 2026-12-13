@@ -1,63 +1,77 @@
 <!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Modal & Penjualan — RakaaStore</title>
+<title>Modal, Penjualan & Stok Akun — RakaaStore</title>
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#0f1220;color:#eef1ff}
 .wrap{max-width:960px;margin:auto;padding:20px}h1{margin:8px 0 4px}.sub{color:#9aa3c7;margin-bottom:18px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 .card{background:#1a1f38;border:1px solid #2a3157;border-radius:16px;padding:16px}
 .card small{color:#9aa3c7}.card b{display:block;font-size:24px;margin-top:6px}
-.green{color:#4ade80}.red{color:#f87171}.yellow{color:#facc15}
+.green{color:#4ade80}.red{color:#f87171}
 form,.list{background:#1a1f38;border:1px solid #2a3157;border-radius:16px;padding:16px;margin-top:16px}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 input,select,button{width:100%;padding:11px;border-radius:10px;border:1px solid #39406e;background:#11162c;color:#fff}
 button{background:#6d5cff;border:0;font-weight:700;cursor:pointer}
-table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;border-bottom:1px solid #2a3157;text-align:left}
-.del{width:auto;padding:5px 9px;background:#3b2030;color:#fda4af}
-.actions{display:flex;gap:10px;margin-top:12px}.actions button{width:auto}
-@media(max-width:640px){td:nth-child(3),th:nth-child(3){display:none}}
+table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;border-bottom:1px solid #2a3157;text-align:left;word-break:break-all}
+.small{width:auto;padding:5px 9px}.del{background:#3b2030;color:#fda4af}
+.badge{padding:3px 9px;border-radius:99px;font-weight:700;font-size:12px}
+.ready{background:#14532d;color:#86efac}.sold{background:#450a0a;color:#fca5a5}
 </style></head><body><div class="wrap">
-<h1>💰 Modal & Penjualan</h1><div class="sub">RakaaStore • data tersimpan di browser ini</div>
+<h1>💰 Modal, Penjualan & Stok Akun</h1><div class="sub">RakaaStore • semua data, termasuk password, cuma tersimpan lokal di browser ini</div>
 <div class="grid">
-<div class="card"><small>Total Modal</small><b id="modal">Rp0</b></div>
+<div class="card"><small>Modal</small><b id="modal">Rp0</b></div>
 <div class="card"><small>Total Penjualan</small><b id="jual">Rp0</b></div>
 <div class="card"><small>Profit Bersih</small><b id="profit" class="green">Rp0</b></div>
-<div class="card"><small>ROI</small><b id="roi">0%</b></div>
-<div class="card"><small>Saldo Ditahan Itemku</small><b id="tahan" class="yellow">Rp0</b></div>
-<div class="card"><small>Sudah Bisa Cair</small><b id="cair" class="green">Rp0</b></div>
+<div class="card"><small>Akun Ready</small><b id="ready" class="green">0</b></div>
+<div class="card"><small>Akun Kejual</small><b id="sold" class="red">0</b></div>
 </div>
-<form id="f"><h3>Tambah Catatan</h3><div class="row">
-<select id="jenis"><option>Modal</option><option>Penjualan</option><option>Biaya</option></select>
-<input id="nama" placeholder="Keterangan, mis. Akun Anime Pixel" required>
+
+<form id="ff"><h3>Tambah Modal / Penjualan</h3><div class="row">
+<select id="jenis"><option>Modal</option><option>Penjualan</option></select>
+<input id="nama" placeholder="Keterangan" required>
 <input id="jumlah" type="number" min="1" placeholder="Jumlah Rp" required>
 <input id="tanggal" type="date" required>
-<button>Simpan</button></div>
-<p style="color:#9aa3c7">Penjualan akun Itemku otomatis dihitung ditahan 30 hari sejak tanggal penjualan.</p></form>
-<div class="list"><h3>Riwayat</h3><table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Jumlah</th><th>Status</th><th></th></tr></thead><tbody id="tb"></tbody></table>
-<div class="actions"><button onclick="exportData()">Export JSON</button><button onclick="document.getElementById('imp').click()">Import JSON</button><input id="imp" type="file" accept=".json" hidden></div></div>
+<button>Simpan</button></div></form>
+
+<div class="list"><h3>Riwayat Modal & Penjualan</h3>
+<table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Jumlah</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+
+<form id="fa"><h3>Tambah Akun</h3><div class="row">
+<input id="username" placeholder="Username" required>
+<input id="password" placeholder="Password" required>
+<select id="status"><option>Ready</option><option>Sold</option></select>
+<button>Simpan Akun</button></div></form>
+
+<div class="list"><h3>Stok Akun</h3>
+<table><thead><tr><th>Username</th><th>Password</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="ta"></tbody></table></div>
 </div><script>
-const KEY='modal-penjualan-v1';
-let data=JSON.parse(localStorage.getItem(KEY)||'null')||[
+const FK='modal-penjualan-v2',AK='stok-akun-v1';
+let fin=JSON.parse(localStorage.getItem(FK)||'null')||[
  {jenis:'Modal',nama:'19rb x 2',jumlah:38000,tanggal:'2026-12-13'},
  {jenis:'Modal',nama:'15k + 12k',jumlah:27000,tanggal:'2026-12-13'},
  {jenis:'Penjualan',nama:'Total penjualan',jumlah:147750,tanggal:'2026-12-13'}];
+let akun=JSON.parse(localStorage.getItem(AK)||'[]');
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
-function save(){localStorage.setItem(KEY,JSON.stringify(data));render()}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function save(){localStorage.setItem(FK,JSON.stringify(fin));localStorage.setItem(AK,JSON.stringify(akun));render()}
 function render(){
- const modal=sum('Modal'),jual=sum('Penjualan'),biaya=sum('Biaya'),profit=jual-modal-biaya;
- let tahan=0,cair=0;const now=new Date();
- data.filter(x=>x.jenis==='Penjualan').forEach(x=>{const d=new Date(x.tanggal);d.setDate(d.getDate()+30);(d>now?tahan+=x.jumlah:cair+=x.jumlah)});
- modalEl.textContent=rp(modal);jualEl.textContent=rp(jual);profitEl.textContent=rp(profit);
- profitEl.className=profit>=0?'green':'red';roiEl.textContent=(modal?profit/modal*100:0).toFixed(1)+'%';
- tahanEl.textContent=rp(tahan);cairEl.textContent=rp(cair);
- tb.innerHTML=data.map((x,i)=>{let s='-';if(x.jenis==='Penjualan'){const d=new Date(x.tanggal);d.setDate(d.getDate()+30);s=d>now?'Ditahan s/d '+d.toLocaleDateString('id-ID'):'Bisa cair'}
- return `<tr><td>${x.tanggal}</td><td>${x.jenis}</td><td>${x.nama}</td><td>${rp(x.jumlah)}</td><td>${s}</td><td><button class="del" onclick="hapus(${i})">Hapus</button></td></tr>`}).join('');
+ const modal=fin.filter(x=>x.jenis==='Modal').reduce((a,x)=>a+ +x.jumlah,0);
+ const jual=fin.filter(x=>x.jenis==='Penjualan').reduce((a,x)=>a+ +x.jumlah,0);
+ const profit=jual-modal;
+ document.getElementById('modal').textContent=rp(modal);
+ document.getElementById('jual').textContent=rp(jual);
+ const p=document.getElementById('profit');p.textContent=rp(profit);p.className=profit>=0?'green':'red';
+ document.getElementById('ready').textContent=akun.filter(a=>a.status==='Ready').length;
+ document.getElementById('sold').textContent=akun.filter(a=>a.status==='Sold').length;
+ document.getElementById('tb').innerHTML=fin.map((x,i)=>`<tr><td>${x.tanggal}</td><td>${x.jenis}</td><td>${esc(x.nama)}</td><td>${rp(x.jumlah)}</td><td><button class="small del" onclick="hapusFin(${i})">Hapus</button></td></tr>`).join('');
+ document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><span class="badge ${a.status==='Ready'?'ready':'sold'}">${a.status}</span></td><td><button class="small" onclick="toggle(${i})">${a.status==='Ready'?'Tandai Sold':'Tandai Ready'}</button> <button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4">Belum ada akun</td></tr>';
 }
-const modalEl=document.getElementById('modal'),jualEl=document.getElementById('jual'),profitEl=document.getElementById('profit'),roiEl=document.getElementById('roi'),tahanEl=document.getElementById('tahan'),cairEl=document.getElementById('cair'),tb=document.getElementById('tb');
-function sum(j){return data.filter(x=>x.jenis===j).reduce((a,x)=>a+ +x.jumlah,0)}
-function hapus(i){if(confirm('Hapus catatan ini?')){data.splice(i,1);save()}}
+function hapusFin(i){if(confirm('Hapus catatan ini?')){fin.splice(i,1);save()}}
+function hapusAkun(i){if(confirm('Hapus akun ini?')){akun.splice(i,1);save()}}
+function toggle(i){akun[i].status=akun[i].status==='Ready'?'Sold':'Ready';save()}
+function lihat(i){const el=document.getElementById('pw'+i);el.textContent=el.textContent==='••••••••'?akun[i].password:'••••••••'}
+function salin(i){navigator.clipboard.writeText(akun[i].password);alert('Password tersalin')}
 document.getElementById('tanggal').valueAsDate=new Date();
-document.getElementById('f').onsubmit=e=>{e.preventDefault();data.push({jenis:jenis.value,nama:nama.value,jumlah:+jumlah.value,tanggal:tanggal.value});e.target.reset();document.getElementById('tanggal').valueAsDate=new Date();save()};
-function exportData(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='modal-penjualan.json';a.click()}
-document.getElementById('imp').onchange=e=>{const r=new FileReader();r.onload=()=>{data=JSON.parse(r.result);save()};r.readAsText(e.target.files[0])};
+document.getElementById('ff').onsubmit=e=>{e.preventDefault();fin.push({jenis:jenis.value,nama:nama.value,jumlah:+jumlah.value,tanggal:tanggal.value});e.target.reset();document.getElementById('tanggal').valueAsDate=new Date();save()};
+document.getElementById('fa').onsubmit=e=>{e.preventDefault();akun.push({username:username.value,password:password.value,status:status.value});e.target.reset();save()};
 save();
 </script></body></html>
