@@ -23,6 +23,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <div class="card"><small>Profit Bersih</small><b id="profit" class="green">Rp0</b></div>
 <div class="card"><small>Akun Ready</small><b id="ready" class="green">0</b></div>
 <div class="card"><small>Akun Kejual</small><b id="sold" class="red">0</b></div>
+<div class="card"><small>Belum Ready</small><b id="belum">0</b></div>
 </div>
 
 <div class="list" style="max-width:320px"><h3>Kalkulator</h3>
@@ -47,9 +48,9 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <form id="fa"><h3>Tambah Stok Akun (Bulk)</h3>
 <textarea id="bulk" rows="8" placeholder="Tempel banyak akun sekaligus, satu akun per baris. Format: username:password" required></textarea>
 <div class="row" style="margin-top:10px">
-<select id="status"><option>Ready</option><option>Sold</option></select>
+<select id="status"><option>Ready</option><option>Sold</option><option>Belum Ready</option></select>
 <button>Simpan Semua Akun</button></div>
-<p style="color:#9aa3c7">Contoh per baris: raka123:password123 — pemisah boleh titik dua, koma, atau spasi.</p></form>
+<p style="color:#9aa3c7">Format boleh username:password, atau username Ready/Sold di satu baris lalu password di baris berikutnya. Tanpa keterangan = Belum Ready.</p></form>
 
 <div class="list"><h3>Stok Akun</h3><button onclick="exportAkun()" style="width:auto">Export Semua Stok Akun (.txt)</button>
 <table><thead><tr><th>Username</th><th>Password</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="ta"></tbody></table></div>
@@ -59,7 +60,7 @@ let fin=JSON.parse(localStorage.getItem(FK)||'null')||[
  {jenis:'Modal',nama:'19rb x 2',jumlah:38000,tanggal:'2026-12-13'},
  {jenis:'Modal',nama:'15k + 12k',jumlah:27000,tanggal:'2026-12-13'},
  {jenis:'Penjualan',nama:'Total penjualan',jumlah:147750,tanggal:'2026-12-13'}];
-let akun=JSON.parse(localStorage.getItem(AK)||'[]');akun.forEach(a=>{if(a.status!=='Ready'&&a.status!=='Sold')a.status='Ready'});akun=akun.filter((a,i)=>akun.findIndex(b=>b.username.toLowerCase()===a.username.toLowerCase()&&b.password===a.password)===i);/*dedupe*/
+let akun=JSON.parse(localStorage.getItem(AK)||'[]');akun.forEach(a=>{if(!['Ready','Sold','Belum Ready'].includes(a.status))a.status='Belum Ready'});akun=akun.filter((a,i)=>akun.findIndex(b=>b.username.toLowerCase()===a.username.toLowerCase()&&b.password===a.password)===i);/*dedupe*/
 const rp=n=>'Rp'+Math.round(n).toLocaleString('id-ID');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 function save(){localStorage.setItem(FK,JSON.stringify(fin));localStorage.setItem(AK,JSON.stringify(akun));render()}
@@ -72,8 +73,9 @@ function render(){
  const p=document.getElementById('profit');p.textContent=rp(profit);p.className=profit>=0?'green':'red';
  document.getElementById('ready').textContent=akun.filter(a=>a.status==='Ready').length;
  document.getElementById('sold').textContent=akun.filter(a=>a.status==='Sold').length;
+ document.getElementById('belum').textContent=akun.filter(a=>a.status==='Belum Ready').length;
  document.getElementById('tb').innerHTML=fin.map((x,i)=>`<tr><td>${x.tanggal}</td><td>${x.jenis}</td><td>${esc(x.nama)}</td><td>${rp(x.jumlah)}</td><td><button class="small del" onclick="hapusFin(${i})">Hapus</button></td></tr>`).join('');
- document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><select onchange="setStatus(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.status==='Ready'?'selected':''}>Ready</option><option ${a.status==='Sold'?'selected':''}>Sold</option></select></td><td> <button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4">Belum ada akun</td></tr>';
+ document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><select onchange="setStatus(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.status==='Ready'?'selected':''}>Ready</option><option ${a.status==='Sold'?'selected':''}>Sold</option><option ${a.status==='Belum Ready'?'selected':''}>Belum Ready</option></select></td><td> <button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4">Belum ada akun</td></tr>';
 }
 function hapusFin(i){if(confirm('Hapus catatan ini?')){fin.splice(i,1);save()}}
 function hapusAkun(i){if(confirm('Hapus akun ini?')){akun.splice(i,1);save()}}
@@ -83,7 +85,11 @@ function salin(i){navigator.clipboard.writeText(akun[i].password);alert('Passwor
 document.getElementById('tanggal').valueAsDate=new Date();
 document.getElementById('ff').onsubmit=e=>{e.preventDefault();fin.push({jenis:document.getElementById('jenis').value,nama:document.getElementById('nama').value,jumlah:+document.getElementById('jumlah').value,tanggal:document.getElementById('tanggal').value});e.target.reset();document.getElementById('tanggal').valueAsDate=new Date();save()};
 document.getElementById('fa').onsubmit=e=>{e.preventDefault();const lines=document.getElementById('bulk').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);let ok=0,gagal=0,double=0;
-lines.forEach(line=>{const m=line.match(/^([^:\s,]+)[:\s,]+(.+)$/);if(m){const u=m[1].trim(),pw=m[2].trim();if(akun.some(a=>a.username.toLowerCase()===u.toLowerCase()&&a.password===pw))double++;else{akun.push({username:u,password:pw,status:document.getElementById('status').value});ok++}}else gagal++});
+const tambah=(u,pw,st)=>{if(akun.some(a=>a.username.toLowerCase()===u.toLowerCase()&&a.password===pw))double++;else{akun.push({username:u,password:pw,status:st});ok++}};
+for(let i=0;i<lines.length;i++){const line=lines[i];
+const m2=line.match(/^(\S+)(?:\s+(Ready|Sold|Belum Ready))?$/i);
+if(m2&&i+1<lines.length&&!/[:\s,]/.test(lines[i+1])){let st=m2[2]?m2[2].replace(/ready/i,'Ready').replace(/sold/i,'Sold').replace(/belum Ready/i,'Belum Ready'):'Belum Ready';tambah(m2[1],lines[i+1],st);i++;continue}
+const m=line.match(/^([^:\s,]+)[:\s,]+(.+)$/);if(m)tambah(m[1].trim(),m[2].trim(),document.getElementById('status').value);else gagal++}
 e.target.reset();save();alert(ok+' akun tersimpan'+(double?', '+double+' double dilewati':'')+(gagal?', '+gagal+' baris gagal dibaca':''))};
 function exportAkun(){if(!akun.length){alert('Stok akun masih kosong');return}
 const isi=akun.map(a=>a.username+':'+a.password+' | '+a.status).join('\n');
