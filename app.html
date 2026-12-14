@@ -88,7 +88,7 @@ document.getElementById('fa').onsubmit=e=>{e.preventDefault();const lines=docume
 const tambah=(u,pw,st)=>{if(akun.some(a=>a.username.toLowerCase()===u.toLowerCase()&&a.password===pw))double++;else{akun.push({username:u,password:pw,status:st});ok++}};
 for(let i=0;i<lines.length;i++){const line=lines[i];
 const m2=line.match(/^(\S+)(?:\s+(Ready|Sold|Belum Ready))?$/i);
-if(m2&&i+1<lines.length&&!/[:\s,]/.test(lines[i+1])){let st=m2[2]?m2[2].replace(/ready/i,'Ready').replace(/sold/i,'Sold').replace(/belum Ready/i,'Belum Ready'):'Belum Ready';tambah(m2[1],lines[i+1],st);i++;continue}
+if(m2&&i+1<lines.length&&!/[:\s,;]/.test(lines[i+1])){let st=m2[2]?m2[2].replace(/ready/i,'Ready').replace(/sold/i,'Sold').replace(/belum Ready/i,'Belum Ready'):'Belum Ready';tambah(m2[1],lines[i+1],st);i++;continue}
 const m=line.match(/^([^:\s,]+)[:\s,]+(.+)$/);if(m)tambah(m[1].trim(),m[2].trim(),document.getElementById('status').value);else gagal++}
 e.target.reset();save();alert(ok+' akun tersimpan'+(double?', '+double+' double dilewati':'')+(gagal?', '+gagal+' baris gagal dibaca':''))};
 function exportAkun(){if(!akun.length){alert('Stok akun masih kosong');return}
