@@ -55,7 +55,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <p style="color:#9aa3c7">Format boleh username:password, atau username Level 60+/Belum 60/Sold di satu baris lalu password di baris berikutnya. Tanpa keterangan = Belum 60.</p></form>
 
 <div class="list"><h3>Stok Akun</h3><button onclick="exportAkun()" style="width:auto">Export Semua Stok Akun (.txt)</button>
-<table><thead><tr><th>Username</th><th>Password</th><th>Keterangan</th><th>Aksi</th></tr></thead><tbody id="ta"></tbody></table></div>
+<table><thead><tr><th>Username</th><th>Password</th><th>Keterangan Level</th><th>Satu Set</th><th>Aksi</th></tr></thead><tbody id="ta"></tbody></table></div>
 </div><script>
 const FK='modal-penjualan-v2',AK='stok-akun-v1';
 let fin=JSON.parse(localStorage.getItem(FK)||'null')||[
@@ -79,7 +79,7 @@ function render(){
  document.getElementById('satuset').textContent=akun.filter(a=>a.set==='Satu Set').length;
  document.getElementById('belumset').textContent=akun.filter(a=>a.set==='Belum Satu Set').length;
  document.getElementById('tb').innerHTML=fin.map((x,i)=>`<tr><td>${x.tanggal}</td><td>${x.jenis}</td><td>${esc(x.nama)}</td><td>${rp(x.jumlah)}</td><td><button class="small del" onclick="hapusFin(${i})">Hapus</button></td></tr>`).join('');
- document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><select onchange="setStatus(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.status==='Level 60+'?'selected':''}>Level 60+</option><option ${a.status==='Sold'?'selected':''}>Sold</option><option ${a.status==='Belum 60'?'selected':''}>Belum 60</option></select></td><td> <button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="4">Belum ada akun</td></tr>';
+ document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><select onchange="setStatus(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.status==='Level 60+'?'selected':''}>Level 60+</option><option ${a.status==='Sold'?'selected':''}>Sold</option><option ${a.status==='Belum 60'?'selected':''}>Belum 60</option></select></td><td><select onchange="setSet(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.set==='Satu Set'?'selected':''}>Satu Set</option><option ${a.set==='Belum Satu Set'?'selected':''}>Belum Satu Set</option></select></td><td><button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5">Belum ada akun</td></tr>';
 }
 function hapusFin(i){if(confirm('Hapus catatan ini?')){fin.splice(i,1);save()}}
 function hapusAkun(i){if(confirm('Hapus akun ini?')){akun.splice(i,1);save()}}
