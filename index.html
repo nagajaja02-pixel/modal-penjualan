@@ -44,7 +44,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <input id="tanggal" type="date" required>
 <button>Simpan</button></div></form>
 
-<div class="list"><h3>Riwayat Modal & Penjualan</h3>
+<div class="list"><h3>Riwayat Modal & Penjualan</h3><button id="undoBtn" onclick="undoHapus()" style="width:auto;background:#14532d;display:none">↩ Undo Hapus Terakhir</button>
 <table><thead><tr><th>Tanggal</th><th>Jenis</th><th>Keterangan</th><th>Jumlah</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
 
 <form id="fa"><h3>Tambah Stok Akun (Bulk)</h3>
@@ -57,7 +57,9 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <div class="list"><h3>Stok Akun</h3><button onclick="exportAkun()" style="width:auto">Export Semua Stok Akun (.txt)</button>
 <table><thead><tr><th>Username</th><th>Password</th><th>Keterangan Level</th><th>Satu Set</th><th>Aksi</th></tr></thead><tbody id="ta"></tbody></table></div>
 </div><script>
-const FK='modal-penjualan-v2',AK='stok-akun-v1';
+const FK='modal-penjualan-v2',AK='stok-akun-v1',UK='undo-hapus-v1';
+function snapshot(){localStorage.setItem(UK,JSON.stringify({fin,akun}))}
+function undoHapus(){const u=JSON.parse(localStorage.getItem(UK)||'null');if(!u)return;fin=u.fin;akun=u.akun;localStorage.removeItem(UK);save()}
 let fin=JSON.parse(localStorage.getItem(FK)||'null')||[
  {jenis:'Modal',nama:'19rb x 2',jumlah:38000,tanggal:'2026-12-13'},
  {jenis:'Modal',nama:'15k + 12k',jumlah:27000,tanggal:'2026-12-13'},
@@ -78,11 +80,12 @@ function render(){
  document.getElementById('belum').textContent=akun.filter(a=>a.status==='Belum 60').length;
  document.getElementById('satuset').textContent=akun.filter(a=>a.set==='Satu Set').length;
  document.getElementById('belumset').textContent=akun.filter(a=>a.set==='Belum Satu Set').length;
+ document.getElementById('undoBtn').style.display=localStorage.getItem(UK)?'inline-block':'none';
  document.getElementById('tb').innerHTML=fin.map((x,i)=>`<tr><td>${x.tanggal}</td><td>${x.jenis}</td><td>${esc(x.nama)}</td><td>${rp(x.jumlah)}</td><td><button class="small del" onclick="hapusFin(${i})">Hapus</button></td></tr>`).join('');
  document.getElementById('ta').innerHTML=akun.map((a,i)=>`<tr><td>${esc(a.username)}</td><td><span id="pw${i}">••••••••</span> <button class="small" onclick="lihat(${i})">Lihat</button> <button class="small" onclick="salin(${i})">Salin</button></td><td><select onchange="setStatus(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.status==='Level 60+'?'selected':''}>Level 60+</option><option ${a.status==='Sold'?'selected':''}>Sold</option><option ${a.status==='Belum 60'?'selected':''}>Belum 60</option></select></td><td><select onchange="setSet(${i},this.value)" style="width:auto;padding:5px 9px"><option ${a.set==='Satu Set'?'selected':''}>Satu Set</option><option ${a.set==='Belum Satu Set'?'selected':''}>Belum Satu Set</option></select></td><td><button class="small del" onclick="hapusAkun(${i})">Hapus</button></td></tr>`).join('')||'<tr><td colspan="5">Belum ada akun</td></tr>';
 }
-function hapusFin(i){if(confirm('Hapus catatan ini?')){fin.splice(i,1);save()}}
-function hapusAkun(i){if(confirm('Hapus akun ini?')){akun.splice(i,1);save()}}
+function hapusFin(i){if(confirm('Hapus catatan ini?')){snapshot();fin.splice(i,1);save()}}
+function hapusAkun(i){if(confirm('Hapus akun ini?')){snapshot();akun.splice(i,1);save()}}
 function setStatus(i,v){akun[i].status=v;save()}
 function setSet(i,v){akun[i].set=v;save()}
 function lihat(i){const el=document.getElementById('pw'+i);el.textContent=el.textContent==='••••••••'?akun[i].password:'••••••••'}
