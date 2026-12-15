@@ -40,7 +40,7 @@ table{width:100%;border-collapse:collapse;margin-top:10px}td,th{padding:9px;bord
 <form id="ff"><h3>Tambah Modal / Penjualan</h3><div class="row">
 <select id="jenis"><option>Modal</option><option>Penjualan</option></select>
 <input id="nama" placeholder="Keterangan" required>
-<input id="jumlah" type="number" min="1" placeholder="Jumlah Rp" required>
+<input id="jumlah" type="text" inputmode="numeric" placeholder="Jumlah Rp, misal 27.000" required>
 <input id="tanggal" type="date" required>
 <button>Simpan</button></div></form>
 
@@ -91,7 +91,7 @@ function setSet(i,v){akun[i].set=v;save()}
 function lihat(i){const el=document.getElementById('pw'+i);el.textContent=el.textContent==='••••••••'?akun[i].password:'••••••••'}
 function salin(i){navigator.clipboard.writeText(akun[i].password);alert('Password tersalin')}
 document.getElementById('tanggal').valueAsDate=new Date();
-document.getElementById('ff').onsubmit=e=>{e.preventDefault();fin.push({jenis:document.getElementById('jenis').value,nama:document.getElementById('nama').value,jumlah:+document.getElementById('jumlah').value,tanggal:document.getElementById('tanggal').value});e.target.reset();document.getElementById('tanggal').valueAsDate=new Date();save()};
+document.getElementById('ff').onsubmit=e=>{e.preventDefault();fin.push({jenis:document.getElementById('jenis').value,nama:document.getElementById('nama').value,jumlah:+document.getElementById('jumlah').value.replace(/[^0-9]/g,''),tanggal:document.getElementById('tanggal').value});e.target.reset();document.getElementById('tanggal').valueAsDate=new Date();save()};
 document.getElementById('fa').onsubmit=e=>{e.preventDefault();const lines=document.getElementById('bulk').value.split(/\n+/).map(x=>x.trim()).filter(Boolean);let ok=0,gagal=0,double=0;
 const tambah=(u,pw,st)=>{if(akun.some(a=>a.username.toLowerCase()===u.toLowerCase()&&a.password===pw))double++;else{akun.push({username:u,password:pw,status:st,set:'Belum Satu Set'});ok++}};
 for(let i=0;i<lines.length;i++){const line=lines[i];
